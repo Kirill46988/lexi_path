@@ -1,0 +1,6 @@
+BOT_TOKEN=123456:ABC-from-BotFather
+# Публичный HTTPS-адрес, где крутится этот сервер (для разработки: cloudflared / ngrok)
+WEBAPP_URL=https://your-domain.example
+ANTHROPIC_API_KEY=sk-ant-...
+ANTHROPIC_MODEL=claude-haiku-5-5
+PORT=8080
