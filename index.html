@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LexiPath</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1F4B;--paper:#F5F4FB;--card:#fff;--line:#DAD8EC;--saffron:#F4B63F;--mint:#2FAE8C;--muted:#6B6F94;--bad:#C2413B}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:16px/1.5 Onest,system-ui,sans-serif;background:var(--paper);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2{font-family:Unbounded,Onest,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:26px}h2{font-size:20px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.screen{display:none;min-height:100%;padding:20px 18px 120px;max-width:520px;margin:0 auto}
+.screen.on{display:block}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--ink)}
+.sub{color:var(--muted);margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s,border-color .15s}
+.tile b{font:700 26px/1.1 Unbounded,sans-serif}
+.tile span{font-size:14px;color:var(--muted)}
+.tile[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile[aria-pressed=true] b{color:var(--saffron)}
+.tile[aria-pressed=true] span{color:#C9CBEA}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+label.h{display:block;font-weight:600;margin:6px 0 10px}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%)}
+.btn{display:block;width:100%;max-width:484px;margin:0 auto;background:var(--saffron);color:var(--ink);font-weight:600;padding:15px;border-radius:16px}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:default}
+.btn.dark{background:var(--ink);color:#fff}
+.plan{background:var(--ink);color:#fff;border-radius:22px;padding:20px;margin:14px 0 18px}
+.plan b{display:block;font:700 22px/1.2 Unbounded,sans-serif;color:var(--saffron);margin-bottom:6px}
+.plan small{color:#C9CBEA}
+.tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border-radius:11px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-bottom:12px}
+.out{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;white-space:pre-wrap;margin-top:14px;min-height:60px}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:16px;padding:14px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}
+.err{color:var(--bad);margin-top:10px}
+.sheet{position:fixed;inset:0;background:rgba(27,31,75,.55);display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.sheet>div{background:var(--paper);width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.price{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;font-weight:600}
+.price em{font-style:normal;color:var(--ink);background:var(--saffron);border-radius:999px;padding:3px 12px}
+.price:hover{border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Онбординг: 3 шага -->
+<main class="screen" id="s1">
+  <div class="steps"><i class="done"></i><i></i><i></i></div>
+  <h1>Какой язык учим?</h1>
+  <p class="sub">Выбери один. Остальные можно добавить позже.</p>
+  <div class="grid" id="langs"></div>
+  <div class="cta"><button class="btn" id="n1" disabled>Дальше</button></div>
+</main>
+
+<main class="screen" id="s2">
+  <div class="steps"><i class="done"></i><i class="done"></i><i></i></div>
+  <h1>Какой у тебя уровень?</h1>
+  <p class="sub">Если не уверен, выбери ниже: уроки подстроятся.</p>
+  <div class="grid" id="levels"></div>
+  <div class="cta"><button class="btn" id="n2" disabled>Дальше</button></div>
+</main>
+
+<main class="screen" id="s3">
+  <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i></div>
+  <h1>Сколько времени на учёбу?</h1>
+  <p class="sub">Лучше мало, но каждый день.</p>
+  <label class="h">Минут в день</label>
+  <div class="row" id="mins"></div>
+  <label class="h">Срок цели</label>
+  <div class="row" id="months"></div>
+  <div class="cta"><button class="btn" id="n3" disabled>Составить план</button></div>
+</main>
+
+<!-- Главный экран -->
+<main class="screen" id="home">
+  <h2>Твой план</h2>
+  <div class="plan"><b id="planTitle"></b><small id="planSub"></small></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="lesson">Урок</button>
+    <button role="tab" aria-selected="false" data-tab="translate">Переводчик</button>
+  </div>
+  <p class="status" id="status"></p>
+  <section id="tabLesson">
+    <button class="btn dark" id="goLesson">Начать урок</button>
+  </section>
+  <section id="tabTranslate" hidden>
+    <textarea id="src" placeholder="Напиши фразу на любом языке"></textarea>
+    <button class="btn dark" id="goTr" style="margin-top:10px">Перевести</button>
+  </section>
+  <div class="out" id="out" hidden></div>
+  <p class="err" id="err"></p>
+  <button class="chip" id="redo" style="margin-top:22px">Изменить язык и цели</button>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div>
+    <h2 id="shT">Продолжить с Premium</h2>
+    <p class="sub">Бесплатные попытки закончились. Premium даёт безлимитные уроки и переводчик.</p>
+    <div id="prices"></div>
+    <button class="chip" id="closeSheet" style="margin-top:14px;width:100%">Не сейчас</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+tg?.setHeaderColor?.('#F5F4FB'); tg?.setBackgroundColor?.('#F5F4FB');
+const UI = (tg?.initDataUnsafe?.user?.language_code || 'ru');
+const $ = s => document.querySelector(s);
+const LANGS = [["English","Hello","English"],["Deutsch","Hallo","Немецкий"],["Español","Hola","Испанский"],
+  ["Français","Bonjour","Французский"],["Italiano","Ciao","Итальянский"],["Polski","Cześć","Польский"],
+  ["Português","Olá","Португальский"],["Türkçe","Merhaba","Турецкий"],["日本語","こんにちは","Японский"],
+  ["한국어","안녕","Корейский"],["中文","你好","Китайский"],["Čeština","Ahoj","Чешский"]];
+const LEVELS = [["A0","С нуля","Не знаю ни слова"],["A1","Начальный","Простые фразы"],["A2","Базовый","Бытовые темы"],
+  ["B1","Средний","Говорю с трудом"],["B2","Выше среднего","Читаю свободно"],["C1","Продвинутый","Почти свободно"]];
+const MINS=[10,20,30,60], MONTHS=[1,3,6,12];
+const st = {lang:null,level:null,minutes:null,months:null};
+let me = null;
+
+async function api(path, body){
+  const r = await fetch(path,{method:body?'POST':'GET',
+    headers:{'Authorization':'tma '+(tg?.initData||''),'Content-Type':'application/json'},
+    body: body?JSON.stringify(body):undefined});
+  if(r.status===402) throw new Error('paywall');
+  if(!r.ok) throw new Error('Сервер недоступен. Попробуй ещё раз.');
+  return r.json();
+}
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));scrollTo(0,0)}
+
+function pick(container, items, key, btn, render){
+  const box=$(container); box.innerHTML='';
+  items.forEach(it=>{
+    const b=document.createElement('button'); b.setAttribute('aria-pressed','false'); render(b,it);
+    b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true'); st[key]=Array.isArray(it)?it[0]:it; tg?.HapticFeedback?.selectionChanged?.(); check();};
+    box.appendChild(b);
+  });
+}
+function check(){ $('#n1').disabled=!st.lang; $('#n2').disabled=!st.level; $('#n3').disabled=!(st.minutes&&st.months); }
+
+pick('#langs',LANGS,'lang',0,(b,l)=>{b.className='tile';b.innerHTML=`<b>${l[1]}</b><span>${l[2]}</span>`});
+pick('#levels',LEVELS,'level',0,(b,l)=>{b.className='tile';b.innerHTML=`<b>${l[0]}</b><span>${l[1]}. ${l[2]}</span>`});
+pick('#mins',MINS,'minutes',0,(b,m)=>{b.className='chip';b.textContent=m+' мин'});
+pick('#months',MONTHS,'months',0,(b,m)=>{b.className='chip';b.textContent=m===12?'1 год':m+' мес.'});
+$('#n1').onclick=()=>show('s2'); $('#n2').onclick=()=>show('s3');
+$('#n3').onclick=async()=>{ try{ me=await api('/api/profile',st); renderHome(); }catch(e){alert(e.message)} };
+
+function renderHome(){
+  const L=LANGS.find(l=>l[0]===me.lang);
+  $('#planTitle').textContent=`${me.lang} · ${me.level}`;
+  $('#planSub').textContent=`${me.minutes} мин в день, цель на ${me.months===12?'год':me.months+' мес.'}`;
+  const d=me.premium_until?new Date(me.premium_until*1000).toLocaleDateString('ru'):null;
+  $('#status').textContent=d?`Premium до ${d}`:`Бесплатных попыток: ${me.free_left}`;
+  show('home');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('#tabLesson').hidden=b.dataset.tab!=='lesson'; $('#tabTranslate').hidden=b.dataset.tab!=='translate';
+  $('#out').hidden=true; $('#err').textContent='';
+});
+async function ask(mode,text,btn){
+  $('#err').textContent=''; const old=btn.textContent; btn.disabled=true; btn.textContent='Готовлю…';
+  try{
+    const r=await api('/api/ask',{mode,text,ui:UI}); me={...me,...r};
+    $('#out').hidden=false; $('#out').textContent=r.text; renderHome();
+  }catch(e){ if(e.message==='paywall') openSheet(); else $('#err').textContent=e.message; }
+  btn.disabled=false; btn.textContent=old;
+}
+$('#goLesson').onclick=e=>ask('lesson','',e.target);
+$('#goTr').onclick=e=>{const t=$('#src').value.trim(); if(!t){$('#err').textContent='Напиши текст для перевода.';return} ask('translate',t,e.target)};
+$('#redo').onclick=()=>{st.lang=st.level=st.minutes=st.months=null;
+  document.querySelectorAll('[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed','false'));check();show('s1')};
+
+function openSheet(){
+  const box=$('#prices'); box.innerHTML='';
+  Object.entries(me.plans).forEach(([k,p])=>{
+    const b=document.createElement('button'); b.className='price';
+    b.innerHTML=`<span>${p.title}, ${p.days} дн.</span><em>${p.stars} ⭐</em>`;
+    b.onclick=async()=>{
+      try{ const {link}=await api('/api/invoice',{plan:k});
+        tg.openInvoice(link, async s=>{ if(s==='paid'){ me=await api('/api/me'); $('#sheet').classList.remove('on'); renderHome(); } });
+      }catch(e){$('#err').textContent=e.message}};
+    box.appendChild(b);
+  });
+  $('#sheet').classList.add('on');
+}
+$('#closeSheet').onclick=()=>$('#sheet').classList.remove('on');
+
+(async()=>{
+  try{ me=await api('/api/me'); me.lang?renderHome():show('s1'); }
+  catch(e){ show('s1'); }
+})();
+</script>
+</body>
+</html>
