@@ -48,6 +48,16 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px
 .pay{display:flex;gap:8px}.pay .opt{flex-direction:column;justify-content:center;gap:2px;padding:12px 4px;font-size:14px;text-align:center}
 .promo{background:linear-gradient(120deg,#7c5cff55,#34e0b044);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer}
 .big{font-size:68px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;display:flex;background:#150f36ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:9}
+.nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 0;border-radius:14px}
+.nav button span{font-size:22px}.nav button.on{color:var(--mint);background:#34e0b014}
+.fc{height:230px;border-radius:26px;background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:38px;font-weight:800;cursor:pointer;padding:16px;position:relative}
+.fc small{position:absolute;bottom:14px;font-size:12px;font-weight:400;color:var(--mut)}.fc.back{background:linear-gradient(145deg,var(--pri),#4a34b8)}
+.txt{font-size:19px;line-height:1.8}.tw{cursor:pointer;border-radius:6px}.tw.k{border-bottom:2px dotted var(--mint)}
+.tip{background:var(--card2);border-radius:16px;padding:12px 14px;font-size:15px;min-height:46px}
+.badges{display:flex;gap:10px}.bd{flex:1;text-align:center;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.bd i{display:block;font-style:normal;font-size:28px;filter:grayscale(1);opacity:.4}.bd.on i{filter:none;opacity:1}.bd.on{color:var(--ink)}
+.av{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,var(--pri),var(--mint));display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto}
 </style>
 </head>
 <body>
@@ -57,13 +67,9 @@ ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px
 var tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#0f0b24");tg.setBackgroundColor("#0f0b24")}catch(e){}}
 
-/* ===== НАСТРОЙКИ ОПЛАТЫ =====
-   Ссылки на счета создаёт ваш бэкенд: Bot API createInvoiceLink
-   (для Telegram Stars currency="XTR", provider_token пустой).
-   Пока ссылок нет — включается демо-режим оплаты. */
-var PAY_LINKS={stars:{week:"",month:"",year:""},card:{week:"",month:"",year:""},wallet:{week:"",month:"",year:""}};
-var PLANS=[{id:"week",n:"Неделя",p:"199 ₽",s:"7 дней"},{id:"month",n:"Месяц",p:"590 ₽",s:"≈ 20 ₽ в день"},{id:"year",n:"Год",p:"3 990 ₽",s:"≈ 11 ₽ в день · −44%"}];
-var METHODS=[["stars","⭐","Stars"],["card","💳","Карта"],["wallet","📱","Pay"]];
+/* Оплата только Telegram Stars. Цены ДОЛЖНЫ совпадать с PLANS на сервере (bot.py). */
+var PLANS=[{id:"week",n:"Неделя",p:"100 ⭐",s:"7 дней"},{id:"month",n:"Месяц",p:"300 ⭐",s:"≈ 10 ⭐ в день"},{id:"year",n:"Год",p:"2000 ⭐",s:"≈ 5,5 ⭐ в день · −44%"}];
+var METHODS=[["stars","⭐","Telegram Stars"]];
 
 var LANGS={
 en:{n:"Английский",f:"🇬🇧",w:[["hello","привет"],["thank you","спасибо"],["water","вода"],["friend","друг"],["house","дом"],["book","книга"],["bread","хлеб"],["sun","солнце"],["city","город"],["night","ночь"]],
@@ -76,10 +82,10 @@ fr:{n:"Французский",f:"🇫🇷",w:[["salut","привет"],["merci"
  q:[{t:"Je ___ français.",o:["parle","parles","parlons","parlent"],c:0},{t:"Hier, nous ___ au cinéma.",o:["allons","sommes allés","irons","allions"],c:1}]}
 };
 var KEYS=["en","es","de","fr"],LVL=[["A1","25%"],["A2","55%"],["B1","80%"]],LESSONS=6,STORE="lexi_path_v1";
-var S={s:"intro",qi:0,ans:[],lang:null,lv:0,xp:0,streak:0,day:"",done:[],prem:false,plan:1,pay:"stars",les:null};
+var S={known:[],fc:{k:0,f:false},tip:"",tr:false,rd:false,s:"intro",qi:0,ans:[],lang:null,lv:0,xp:0,streak:0,day:"",done:[],prem:false,plan:1,pay:"stars",les:null};
 
-function load(){try{var d=JSON.parse(localStorage.getItem(STORE));if(d&&d.lang){["lang","lv","xp","streak","day","done","prem"].forEach(function(k){if(d[k]!==undefined)S[k]=d[k]});S.s="home"}}catch(e){}}
-function save(){try{localStorage.setItem(STORE,JSON.stringify({lang:S.lang,lv:S.lv,xp:S.xp,streak:S.streak,day:S.day,done:S.done,prem:S.prem}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(STORE));if(d&&d.lang){["lang","lv","xp","streak","day","done","prem","known"].forEach(function(k){if(d[k]!==undefined)S[k]=d[k]});S.s="home"}}catch(e){}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify({lang:S.lang,lv:S.lv,xp:S.xp,streak:S.streak,day:S.day,done:S.done,prem:S.prem,known:S.known}))}catch(e){}}
 function hap(t){try{tg.HapticFeedback.impactOccurred(t||"light")}catch(e){}}
 function note(t){try{tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
 function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
@@ -103,7 +109,7 @@ function viewHome(){
 var nm=userName(),off=[0,56,92,56,0,-56],p="";
 for(var i=0;i<LESSONS;i++){var done=S.done.indexOf(i)>-1,open=i==0||S.prem,avail=open&&(i==0||S.done.indexOf(i-1)>-1),cls=done?"done":(avail?"cur":"lock"),ic=done?"✓":(open?"▶":"🔒");
 p+='<div style="transform:translateX('+off[i]+'px)"><button class="node '+cls+'" data-a="lesson" data-v="'+i+'">'+ic+'</button></div>'}
-return header(false)+'<div><h2>Привет'+(nm?", "+esc(nm):"")+' 👋</h2><div class="mut">'+LANGS[S.lang].f+' '+LANGS[S.lang].n+' · уровень '+LVL[S.lv][0]+'</div></div><div class="chips"><div class="chip">🔥 '+S.streak+'</div><div class="chip">⭐ '+S.xp+' XP</div><div class="chip">'+(S.prem?"💎 Premium":"🆓 Free")+'</div></div>'+(S.prem?"":'<div class="promo" data-a="paywall"><span style="font-size:30px">💎</span><div><b>Откройте все уроки</b><div class="mut">Premium: полный путь без ограничений</div></div></div>')+'<div class="path">'+p+'</div><button class="link" data-a="reset">Сбросить прогресс (демо)</button>'}
+return header(false)+'<div><h2>Привет'+(nm?", "+esc(nm):"")+' 👋</h2><div class="mut">'+LANGS[S.lang].f+' '+LANGS[S.lang].n+' · уровень '+LVL[S.lv][0]+'</div></div><div class="chips"><div class="chip">🔥 '+S.streak+'</div><div class="chip">⭐ '+S.xp+' XP</div><div class="chip">'+(S.prem?"💎 Premium":"🆓 Free")+'</div></div>'+(S.prem?"":'<div class="promo" data-a="paywall"><span style="font-size:30px">💎</span><div><b>Откройте все уроки</b><div class="mut">Premium: полный путь без ограничений</div></div></div>')+quick()+'<div class="path">'+p+'</div><button class="link" data-a="reset">Сбросить прогресс (демо)</button>'}
 
 function buildLesson(i){
 var ws=LANGS[S.lang].w,start=(i*5)%10,items=[];
@@ -127,13 +133,31 @@ h+='</div><div class="mut">Способ оплаты</div><div class="pay">';
 METHODS.forEach(function(m){h+='<button class="opt '+(S.pay==m[0]?"sel":"")+'" data-a="method" data-v="'+m[0]+'"><span class="e">'+m[1]+'</span>'+m[2]+'</button>'});
 return h+'</div><button class="btn mint" data-a="pay">Оплатить '+PLANS[S.plan].p+'</button><div class="mut center" style="font-size:12px">Оплата внутри Telegram · безопасно</div>'}
 
-function viewDemo(){return header(false)+'<div class="card center"><div class="big">🧪</div><h2>Демо-режим оплаты</h2><p class="mut">Платёжные ссылки ещё не подключены (см. PAY_LINKS в коде). Нажмите кнопку, чтобы имитировать успешную оплату тарифа «'+PLANS[S.plan].n+'».</p></div><button class="btn mint" data-a="activate">Имитировать оплату</button>'}
+function viewDemo(){return header(false)+'<div class="card center"><div class="big">🧪</div><h2>Демо-режим оплаты</h2><p class="mut">Платёжные ссылки ещё не подключены (бэкенд ещё не подключён — см. инструкцию). Нажмите кнопку, чтобы имитировать успешную оплату тарифа «'+PLANS[S.plan].n+'».</p></div><button class="btn mint" data-a="activate">Имитировать оплату</button>'}
 
 function viewSuccess(){return header(false)+'<div class="card center"><div class="big">🎉</div><h2>Premium активирован!</h2><p class="mut">Тариф «'+PLANS[S.plan].n+'» подключён. Все уроки открыты.</p></div><button class="btn" data-a="home">К урокам</button>'}
 
-var VIEWS={intro:viewIntro,test:viewTest,result:viewResult,home:viewHome,lesson:viewLesson,lend:viewLessonEnd,pay:viewPay,demo:viewDemo,success:viewSuccess};
+var SP={en:"en-US",es:"es-ES",de:"de-DE",fr:"fr-FR"};
+var TEXTS={
+en:{t:"Anna lives in a small house near the city. Every morning she drinks water and eats bread. Her friend comes to see her at night.",r:"Анна живёт в маленьком доме рядом с городом. Каждое утро она пьёт воду и ест хлеб. Её друг приходит к ней ночью."},
+es:{t:"Ana vive en una casa pequeña cerca de la ciudad. Cada mañana bebe agua y come pan. Su amigo viene a verla por la noche.",r:"Ана живёт в маленьком доме рядом с городом. Каждое утро она пьёт воду и ест хлеб. Её друг приходит к ней ночью."},
+de:{t:"Anna wohnt in einem kleinen Haus bei der Stadt. Jeden Morgen trinkt sie Wasser und isst Brot. Ihr Freund besucht sie in der Nacht.",r:"Анна живёт в маленьком доме рядом с городом. Каждое утро она пьёт воду и ест хлеб. Её друг навещает её ночью."},
+fr:{t:"Anna habite dans une petite maison près de la ville. Chaque matin elle boit de l'eau et mange du pain. Son ami vient la voir la nuit.",r:"Анна живёт в маленьком доме рядом с городом. Каждое утро она пьёт воду и ест хлеб. Её друг приходит к ней ночью."}};
+function gloss(w){var W=LANGS[S.lang].w;for(var i=0;i<W.length;i++)if(W[i][0].toLowerCase()==w.toLowerCase())return W[i][1];return null}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=SP[S.lang];u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function quick(){return '<div class="pay"><button class="opt" data-a="nav" data-v="words"><span class="e">🃏</span>Слова</button><button class="opt" data-a="nav" data-v="read"><span class="e">📖</span>Читать</button><button class="opt" data-a="nav" data-v="prof"><span class="e">🏅</span>Награды</button></div>'}
+function nav(){var T=[["home","🗺️","Путь"],["words","🃏","Слова"],["read","📖","Чтение"],["prof","👤","Профиль"]];return '<nav class="nav">'+T.map(function(t){return '<button class="'+(S.s==t[0]?"on":"")+'" data-a="nav" data-v="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("")+'</nav>'}
+function viewWords(){var W=LANGS[S.lang].w,k=S.fc.k,w=W[k],kn=S.known.indexOf(k)>-1;
+return header(false)+'<div><h2>Слова 🃏</h2><div class="mut">Выучено '+S.known.length+' из '+W.length+'</div></div><div class="prog"><i style="width:'+S.known.length/W.length*100+'%"></i></div><div class="fc '+(S.fc.f?"back":"")+'" data-a="flip">'+esc(S.fc.f?w[1]:w[0])+'<small>'+(S.fc.f?"перевод":"нажмите, чтобы перевернуть")+(kn?" · ✅ выучено":"")+'</small></div><button class="opt" data-a="say" data-v="'+k+'" style="justify-content:center"><span class="e">🔊</span>Произношение</button><div class="pay"><button class="btn" style="background:var(--card2);box-shadow:none" data-a="again">🔁 Повторить</button><button class="btn mint" data-a="know">✅ Знаю</button></div>'}
+function viewRead(){var T=TEXTS[S.lang],h=T.t.replace(/[\p{L}]+/gu,function(w){var g=gloss(w);return '<span class="tw'+(g?" k":"")+'" data-a="tw" data-v="'+w+'">'+w+'</span>'});
+return header(false)+'<div><h2>Чтение 📖</h2><div class="mut">Нажимайте на слова, чтобы увидеть перевод</div></div><div class="card txt">'+h+'</div><div class="tip">'+(S.tip||"💡 Слова с точками есть в вашем словаре")+'</div><div class="pay"><button class="opt" data-a="say" data-v="t" style="justify-content:center"><span class="e">🔊</span>Слушать</button><button class="opt" data-a="tr" style="justify-content:center"><span class="e">🇷🇺</span>Перевод</button></div>'+(S.tr?'<div class="card mut">'+T.r+'</div>':"")+'<button class="btn" data-a="rdone" '+(S.rd?"disabled":"")+'>'+(S.rd?"Прочитано ✓ +20 XP":"Я прочитал(а) · +20 XP")+'</button>'}
+function viewProf(){var nm=userName()||"Ученик",L=S.done.length,B=[["🔥","Серия 3",S.streak>=3],["📚","10 слов",S.known.length>=10],["🏆","3 урока",L>=3],["💎","Premium",S.prem]];
+var h=header(false)+'<div class="center"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><h2 style="margin-top:10px">'+esc(nm)+'</h2><div class="mut">Уровень '+LVL[S.lv][0]+' · '+S.xp+' XP</div></div><div class="chips" style="justify-content:center"><div class="chip">🔥 '+S.streak+' дн.</div><div class="chip">📚 '+S.known.length+' слов</div><div class="chip">✅ '+L+' уроков</div></div>';
+h+=S.prem?'<div class="card center">💎 Premium активен</div>':'<div class="promo" data-a="paywall"><span style="font-size:30px">⭐</span><div><b>Premium за Telegram Stars</b><div class="mut">Откройте все уроки</div></div></div>';
+return h+'<div class="mut">Достижения</div><div class="badges">'+B.map(function(b){return '<div class="bd '+(b[2]?"on":"")+'"><i>'+b[0]+'</i>'+b[1]+'</div>'}).join("")+'</div><div class="mut">Язык обучения</div><div class="pay">'+KEYS.map(function(k){return '<button class="opt '+(S.lang==k?"sel":"")+'" data-a="setlang" data-v="'+k+'"><span class="e">'+LANGS[k].f+'</span></button>'}).join("")+'</div><button class="link" data-a="reset">Сбросить прогресс (демо)</button>'}
+var VIEWS={words:viewWords,read:viewRead,prof:viewProf,intro:viewIntro,test:viewTest,result:viewResult,home:viewHome,lesson:viewLesson,lend:viewLessonEnd,pay:viewPay,demo:viewDemo,success:viewSuccess};
 function render(){
-document.getElementById("app").innerHTML=VIEWS[S.s]();
+var m=["home","words","read","prof"].indexOf(S.s)>-1,ap=document.getElementById("app");ap.innerHTML=VIEWS[S.s]()+(m?nav():"");ap.style.paddingBottom=m?"calc(96px + env(safe-area-inset-bottom,0px))":"";
 window.scrollTo(0,0);
 if(tg&&tg.BackButton){try{if(["test","lesson","pay","demo"].indexOf(S.s)>-1)tg.BackButton.show();else tg.BackButton.hide()}catch(e){}}}
 function goBack(){
@@ -143,9 +167,10 @@ render()}
 if(tg&&tg.BackButton){try{tg.BackButton.onClick(goBack)}catch(e){}}
 
 function activate(){S.prem=true;save();note("success");S.s="success";render()}
+function api(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg.initData},b||{}))}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function sync(go,n){api("/api/me").then(function(d){S.prem=!!d.premium;save();if(go&&d.premium)S.s="success";else if(go&&(n||0)<6)setTimeout(sync,1500,true,(n||0)+1);render()}).catch(function(){})}
 function startPay(){
-var link=PAY_LINKS[S.pay]&&PAY_LINKS[S.pay][PLANS[S.plan].id];
-if(tg&&tg.openInvoice&&link){try{tg.openInvoice(link,function(st){if(st=="paid")activate()});return}catch(e){}}
+if(tg&&tg.initData&&tg.openInvoice){api("/api/invoice",{plan:PLANS[S.plan].id}).then(function(d){tg.openInvoice(d.link,function(st){if(st=="paid"){note("success");sync(true,0)}else if(st=="failed")note("error")})}).catch(function(){S.s="demo";render()});return}
 S.s="demo";render()}
 function finishLesson(){
 var L=S.les,t=today();
@@ -180,11 +205,20 @@ case "plan":S.plan=parseInt(v,10);break;
 case "method":S.pay=v;break;
 case "pay":startPay();return;
 case "activate":activate();return;
-case "reset":try{localStorage.removeItem(STORE)}catch(x){}S={s:"intro",qi:0,ans:[],lang:null,lv:0,xp:0,streak:0,day:"",done:[],prem:false,plan:1,pay:"stars",les:null};break;
+case "nav":S.s=v;S.tip="";break;
+case "flip":S.fc.f=!S.fc.f;break;
+case "know":if(S.known.indexOf(S.fc.k)<0){S.known.push(S.fc.k);S.xp+=2;save();note("success")}S.fc.k=(S.fc.k+1)%10;S.fc.f=false;break;
+case "again":S.fc.k=(S.fc.k+1)%10;S.fc.f=false;break;
+case "say":speak(v=="t"?TEXTS[S.lang].t:LANGS[S.lang].w[parseInt(v,10)][0]);return;
+case "tw":S.tip="«"+v+"» — "+(gloss(v)||"нет в мини-словаре");break;
+case "tr":S.tr=!S.tr;break;
+case "rdone":if(!S.rd){S.rd=true;S.xp+=20;save();note("success")}break;
+case "setlang":S.lang=v;S.done=[];S.known=[];S.fc={k:0,f:false};S.rd=false;S.tr=false;S.tip="";save();break;
+case "reset":try{localStorage.removeItem(STORE)}catch(x){}S={s:"intro",qi:0,ans:[],lang:null,lv:0,xp:0,streak:0,day:"",done:[],prem:false,plan:1,pay:"stars",les:null,known:[],fc:{k:0,f:false},tip:"",tr:false,rd:false};break;
 }
 render()});
 
-load();render();
+load();render();if(tg&&tg.initData)sync(false);
 })();
 </script>
 </body>
