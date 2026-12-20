@@ -1,0 +1,43 @@
+{
+  "EN": {
+    "A1": [
+      { "word": "water", "ipa": "/ˈwɔːtər/", "ru": "вода", "uk": "вода", "example": "Drink more water." },
+      { "word": "bread", "ipa": "/bred/", "ru": "хлеб", "uk": "хліб", "example": "Fresh bread is on the table." },
+      { "word": "neighbor", "ipa": "/ˈneɪbər/", "ru": "сосед", "uk": "сусід", "example": "My neighbor is friendly." }
+    ],
+    "A2": [
+      { "word": "schedule", "ipa": "/ˈʃedjuːl/", "ru": "расписание", "uk": "розклад", "example": "Check the train schedule." },
+      { "word": "afford", "ipa": "/əˈfɔːrd/", "ru": "позволить себе", "uk": "дозволити собі", "example": "I can't afford this phone." },
+      { "word": "borrow", "ipa": "/ˈbɒroʊ/", "ru": "одолжить", "uk": "позичити", "example": "Can I borrow your charger?" }
+    ],
+    "B1": [
+      { "word": "reliable", "ipa": "/rɪˈlaɪəbl/", "ru": "надёжный", "uk": "надійний", "example": "We need a reliable teammate." },
+      { "word": "avoid", "ipa": "/əˈvɔɪd/", "ru": "избегать", "uk": "уникати", "example": "Try to avoid rush hour." },
+      { "word": "trade-off", "ipa": "/ˈtreɪd ɒf/", "ru": "компромисс", "uk": "компроміс", "example": "Every choice has a trade-off." }
+    ],
+    "B2": [
+      { "word": "ambiguous", "ipa": "/æmˈbɪɡjuəs/", "ru": "двусмысленный", "uk": "двозначний", "example": "His reply was ambiguous." },
+      { "word": "undermine", "ipa": "/ˌʌndərˈmaɪn/", "ru": "подрывать", "uk": "підривати", "example": "Rumors can undermine trust." }
+    ],
+    "C1": [
+      { "word": "ubiquitous", "ipa": "/juːˈbɪkwɪtəs/", "ru": "вездесущий", "uk": "всюдисущий", "example": "Smartphones are ubiquitous now." },
+      { "word": "corroborate", "ipa": "/kəˈrɒbəreɪt/", "ru": "подтверждать (фактами)", "uk": "підтверджувати", "example": "Two witnesses corroborated the claim." }
+    ]
+  },
+  "DE": {
+    "A1": [
+      { "word": "Wasser", "ipa": "/ˈvasɐ/", "ru": "вода", "uk": "вода", "example": "Ich trinke Wasser." }
+    ],
+    "B1": [
+      { "word": "zuverlässig", "ipa": "/ˈtsuːˌfɛrlɛsɪç/", "ru": "надёжный", "uk": "надійний", "example": "Sie ist eine zuverlässige Kollegin." }
+    ]
+  },
+  "ES": {
+    "A1": [
+      { "word": "agua", "ipa": "/ˈaɣwa/", "ru": "вода", "uk": "вода", "example": "Quiero agua fría." }
+    ],
+    "B1": [
+      { "word": "aprovechar", "ipa": "/apɾoβeˈtʃaɾ/", "ru": "использовать шанс", "uk": "скористатися", "example": "Hay que aprovechar el tiempo." }
+    ]
+  }
+}
